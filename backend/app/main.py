@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -12,6 +13,14 @@ from .scheduler.jobs import check_all_watchlists
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Flight Price Tracker")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 scheduler = BackgroundScheduler()
 scheduler.add_job(check_all_watchlists, "interval", minutes=settings.CHECK_INTERVAL_MINUTES)
